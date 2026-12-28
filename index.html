@@ -410,6 +410,13 @@ function markPaid(code){
   o.status="💰 Paid — waiting UC delivery";
   localStorage.setItem("ucOrders",JSON.stringify(orders));
   renderOrders();
+  // Notify seller: email + WhatsApp with ID, name and package ordered
+  fetch("https://formsubmit.co/ajax/sulubnimcan@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+    body:JSON.stringify({_subject:"💰 LACAG WAA LA BIXIYAY "+o.code+" - "+o.label,order:o.code,package:o.label,price:money(o.price),
+      player_id:o.playerId,player_name:o.playerName,payment:o.pay,
+      buyer:user?user.name+" <"+user.email+">":"unknown",status:"Paid - send the UC now"})}).catch(()=>{});
+  const waText=encodeURIComponent("💰 Lacagta waan bixiyay!\nOrder: "+o.code+"\nXirmada: "+o.label+" ("+money(o.price)+")\nPlayer ID: "+o.playerId+"\nMagaca: "+o.playerName+"\nLacag-bixinta: "+o.pay);
+  setTimeout(()=>window.open("https://wa.me/252639154126?text="+waText,"_blank"),600);
   $("sheetBox").innerHTML=`
     <div class="success">
       <div class="big">🎉</div>
