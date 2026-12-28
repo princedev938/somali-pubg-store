@@ -180,7 +180,7 @@ nav button.on{background:#eef3ff;color:#2563eb}
     <b>❓ Su'aalo badan (FAQ)</b>
     <p class="note"><b>Sidee UC-ga u gaaraa?</b><br>Markaad lacagta bixiso oo aan xaqiijino, UC-ga Player ID-gaaga ayaan u dirnaa.</p>
     <p class="note"><b>Password ma loo baahan yahay?</b><br>Maya! Player ID oo keliya. Password-kaaga cidna ha siin.</p>
-    <p class="note"><b>Caawimo?</b><br>WhatsApp: <a href="https://wa.me/252639154126" style="color:#25d366">+252 63 9154126</a></p>
+    <p class="note"><b>Caawimo?</b><br>Email: sulubnimcan@gmail.com</p>
   </div>
 </section>
 
@@ -391,7 +391,6 @@ function placeOrder(){
       </div>
       <a class="btn" style="display:block;text-decoration:none;text-align:center;background:linear-gradient(135deg,#4ade80,#16a34a);color:#04150a" href="${ussdLink(PAYMENTS[selPay],p.price)}">📲 Pay now ${money(p.price)} — ${PAYMENTS[selPay]}</a>
       <button class="btn" style="margin-top:10px" onclick="markPaid('${code}')">✅ I have paid</button>
-      <button class="btn ghost" style="margin-top:10px" onclick="whatsOrder('${code}')">💬 Notify seller on WhatsApp</button>
       <button class="btn ghost" style="margin-top:10px" onclick="copyOrder('${code}')">📋 Copy order details</button>
       <button class="btn ghost" style="margin-top:10px" onclick="closeSheet();show('orders')">🧾 See my orders</button>
     </div>`;
@@ -422,8 +421,6 @@ function markPaid(code){
     body:JSON.stringify({_subject:"💰 LACAG WAA LA BIXIYAY "+o.code+" - "+o.label,order:o.code,package:o.label,price:money(o.price),
       player_id:o.playerId,player_name:o.playerName,payment:o.pay,
       buyer:user?user.name+" <"+user.email+">":"unknown",status:"Paid - send the UC now"})}).catch(()=>{});
-  const waText=encodeURIComponent("💰 Lacagta waan bixiyay!\nOrder: "+o.code+"\nXirmada: "+o.label+" ("+money(o.price)+")\nPlayer ID: "+o.playerId+"\nMagaca: "+o.playerName+"\nLacag-bixinta: "+o.pay);
-  setTimeout(()=>window.open("https://wa.me/252639154126?text="+waText,"_blank"),600);
   $("sheetBox").innerHTML=`
     <div class="success">
       <div class="big">🎉</div>
@@ -432,7 +429,6 @@ function markPaid(code){
       UC will be sent to Player ID <b>${o.playerId}</b> after your payment is checked.<br>
       Order code: <b>${o.code}</b></p>
       <button class="btn" style="margin-top:14px" onclick="closeSheet();show('orders')">🧾 Track my order</button>
-      <button class="btn ghost" style="margin-top:10px" onclick="whatsOrder('${o.code}')">💬 Notify seller on WhatsApp</button>
     </div>`;
 }
 function copyOrder(code){
@@ -581,11 +577,9 @@ function placeGameOrder(){
     <div class="code">${code}</div>
     <a class="btn" style="display:block;text-decoration:none;text-align:center;background:linear-gradient(135deg,#4ade80,#16a34a);color:#04150a" href="${ussdLink(PAYMENTS[selPay],p[1])}">Pay now ${money(p[1])} - ${PAYMENTS[selPay]}</a>
     <button class="btn" style="margin-top:10px" onclick="markPaid('${code}')">I have paid</button>
-    <button class="btn ghost" style="margin-top:10px" onclick="whatsOrder('${code}')">Notify seller on WhatsApp</button>
     <button class="btn ghost" style="margin-top:10px" onclick="closeSheet();show('orders')">See my orders</button></div>`;
   $("sheet").classList.add("on");
 }
 </script>
-<a class="waFloat" href="https://wa.me/252639154126" aria-label="WhatsApp">💬</a>
 </body>
 </html>
