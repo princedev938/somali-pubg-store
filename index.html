@@ -206,10 +206,17 @@ function placeOrder(){
       <h3>Order placed!</h3>
       <p class="note">${p.uc.toLocaleString()} UC for Player ID <b>${id}</b><br>Pay <b>${money(p.price)}</b> with ${PAYMENTS[selPay]}, then send this code to the seller:</p>
       <div class="code">${code}</div>
-      <button class="btn" onclick="copyOrder('${code}')">📋 Copy order details</button>
+      <button class="btn" style="background:linear-gradient(135deg,#4ade80,#16a34a);color:#04150a" onclick="whatsOrder('${code}')">💬 Send order on WhatsApp</button>
+      <button class="btn ghost" style="margin-top:10px" onclick="copyOrder('${code}')">📋 Copy order details</button>
       <button class="btn ghost" style="margin-top:10px" onclick="closeSheet();show('orders')">🧾 See my orders</button>
     </div>`;
   $("sheet").classList.add("on");
+}
+const SELLER_WHATSAPP = "252639154126";
+function whatsOrder(code){
+  const o = orders.find(x=>x.code===code); if(!o) return;
+  const text = `Salaam, waxaan rabaa PUBG UC.\nOrder: ${o.code}\n${o.uc} UC — ${money(o.price)}\nPlayer ID: ${o.playerId}${o.playerName?"\nPlayer name: "+o.playerName:""}\nPayment: ${o.pay}`;
+  window.open("https://wa.me/"+SELLER_WHATSAPP+"?text="+encodeURIComponent(text),"_blank");
 }
 function copyOrder(code){
   const o = orders.find(x=>x.code===code); if(!o) return;
