@@ -396,12 +396,6 @@ function placeOrder(){
     </div>`;
   $("sheet").classList.add("on");
 }
-const SELLER_WHATSAPP = "252639154126";
-function whatsOrder(code){
-  const o = orders.find(x=>x.code===code); if(!o) return;
-  const text = `Salaam, waxaan rabaa PUBG UC.\nOrder: ${o.code}\n${o.label||o.uc+" UC"} — ${money(o.price)}\nPlayer ID: ${o.playerId}${o.playerName?"\nPlayer name: "+o.playerName:""}\nPayment: ${o.pay}`;
-  window.open("https://wa.me/"+SELLER_WHATSAPP+"?text="+encodeURIComponent(text),"_blank");
-}
 function ussdLink(method,amount){
   const num="639154126", amt=amount.toFixed(2);
   let code;
