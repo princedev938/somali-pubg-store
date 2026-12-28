@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>PUBG UC Store — Buy UC</title>
+<title>Somali PUBG UC Store — Buy UC</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{--bg:#0b0f17;--card:#161d2b;--card2:#1e2739;--line:#28324a;--text:#f5f7fb;--muted:#9aa7bd;--gold:#f5a301;--gold2:#ffcf4d;--green:#22c55e;--red:#ef4444}
@@ -64,7 +64,7 @@ nav button.on{background:var(--card2);color:var(--gold2)}
 <div id="gate" style="position:fixed;inset:0;z-index:20;background:radial-gradient(900px 500px at 80% -10%,#3a2a05 0%,transparent 60%),#0b0f17;display:none;place-items:center;padding:20px">
   <div style="max-width:400px;width:100%;text-align:center">
     <div style="font-size:56px">🎮</div>
-    <h1 style="font-size:28px;margin:10px 0 6px">PUBG UC Store</h1>
+    <h1 style="font-size:28px;margin:10px 0 6px">Somali PUBG UC Store</h1>
     <p style="color:#9aa7bd;line-height:1.55;margin-bottom:22px">Sign in with Google to buy UC.<br>Google ku soo gal si aad UC u iibsato.</p>
     <div id="gateBtn" style="display:flex;justify-content:center"></div>
     <p style="color:#9aa7bd;font-size:13px;margin-top:18px">⚡ Fast UC delivery · EVC · Zaad · Sahal</p>
@@ -72,7 +72,7 @@ nav button.on{background:var(--card2);color:var(--gold2)}
 </div>
 <div class="wrap">
 <header>
-  <div class="logo"><div class="logoMark">🎮</div><div><b>PUBG UC Store</b><small>Buy UC fast &amp; safe</small></div></div>
+  <div class="logo"><div class="logoMark">🎮</div><div><b>Somali PUBG UC Store</b><small>Buy UC fast &amp; safe</small></div></div>
   <div class="avatar" id="avatar">?</div>
 </header>
 
@@ -295,7 +295,7 @@ function markPaid(code){
 }
 function copyOrder(code){
   const o = orders.find(x=>x.code===code); if(!o) return;
-  const text = `PUBG UC Order ${o.code}\n${o.label||o.uc+" UC"} — ${money(o.price)}\nPlayer ID: ${o.playerId}${o.playerName?"\nPlayer name: "+o.playerName:""}\nPayment: ${o.pay}`;
+  const text = `Somali PUBG UC Order ${o.code}\n${o.label||o.uc+" UC"} — ${money(o.price)}\nPlayer ID: ${o.playerId}${o.playerName?"\nPlayer name: "+o.playerName:""}\nPayment: ${o.pay}`;
   navigator.clipboard && navigator.clipboard.writeText(text);
   toast("Order details copied 📋");
 }

@@ -1,4 +1,4 @@
-# PUBG UC Store
+# Somali PUBG UC Store
 
 Buy PUBG Mobile UC: choose a UC package (60 – 8,100 UC), enter your Player ID,
 pick a payment method (EVC Plus, Zaad, Sahal or PayPal) and place an order.
