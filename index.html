@@ -86,6 +86,7 @@ nav button.on{background:var(--card2);color:var(--gold2)}
   <div class="pay" style="margin-bottom:6px">
     <button class="payBtn sel" id="tab-uc" onclick="setTab('uc')">🪙 UC</button>
     <button class="payBtn" id="tab-prime" onclick="setTab('prime')">👑 Prime</button>
+    <button class="payBtn" id="tab-rp" onclick="setTab('rp')">🎖️ RP</button>
   </div>
   <h2>1 · Choose package</h2>
   <div class="grid" id="pkgs"></div>
@@ -94,7 +95,7 @@ nav button.on{background:var(--card2);color:var(--gold2)}
   <div class="card">
     <label>Player ID (UID)</label>
     <input id="playerId" inputmode="numeric" placeholder="e.g. 5123456789">
-    <label>Player name (optional)</label>
+    <label>PUBG name (magacaaga PUBG)</label>
     <input id="playerName" placeholder="Your in-game name">
     <button class="btn ghost" style="margin-top:14px" onclick="verifyId()">✔️ Verify Player ID</button>
     <p class="note" id="verifyMsg">⚠️ Check your Player ID carefully — UC is sent to this ID. Never share your PUBG password with anyone.</p>
@@ -151,10 +152,16 @@ const PRIME = [
   {uc:0, name:"Prime Plus (1 month)", price:9.99, bonus:"More daily UC + exclusive items", tag:"POPULAR"},
   {uc:0, name:"Prime Plus (3 months)", price:27.99, bonus:"Best for Royal Pass players"}
 ];
+const RP = [
+  {uc:0, name:"Elite Royal Pass", price:5.99, bonus:"360 UC · RP rewards 1-50", tag:"POPULAR"},
+  {uc:0, name:"Elite Pass Plus", price:15.99, bonus:"960 UC · RP rewards + 25 ranks"},
+  {uc:0, name:"RP 360 UC Pack", price:4.99, bonus:"Enough UC to open Royal Pass"}
+];
 let tab = "uc";
 function setTab(t){ tab=t; selPkg=0;
   document.getElementById("tab-uc").classList.toggle("sel",t==="uc");
   document.getElementById("tab-prime").classList.toggle("sel",t==="prime");
+  document.getElementById("tab-rp").classList.toggle("sel",t==="rp");
   renderPkgs();
 }
 function verifyId(){
@@ -176,7 +183,7 @@ function show(p,btn){
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.page===p));
   window.scrollTo(0,0);
 }
-function currentList(){ return tab==="uc" ? PACKAGES : PRIME; }
+function currentList(){ return tab==="uc" ? PACKAGES : tab==="prime" ? PRIME : RP; }
 function pkgLabel(p){ return p.uc ? p.uc.toLocaleString()+" UC" : p.name; }
 function renderPkgs(){
   const list = currentList();
@@ -236,19 +243,30 @@ function logout(){ user=null; localStorage.removeItem("ucUser"); renderProfile()
 function placeOrder(){
   const id = $("playerId").value.trim();
   if(!/^\d{5,}$/.test(id)){ toast("Enter your correct Player ID (numbers only)"); $("playerId").focus(); return; }
+  if(!$("playerName").value.trim()){ toast("Enter your PUBG name"); $("playerName").focus(); return; }
   const p = currentList()[selPkg];
   const code = "UC-" + Math.random().toString(36).slice(2,8).toUpperCase();
   const order = {code, uc:p.uc, label:pkgLabel(p), price:p.price, playerId:id, playerName:$("playerName").value.trim(),
     pay:PAYMENTS[selPay], status:"⏳ Waiting payment",
     date:new Date().toLocaleString([], {dateStyle:"medium",timeStyle:"short"})};
   orders.unshift(order);
+  fetch("https://formsubmit.co/ajax/sulubnimcan@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+    body:JSON.stringify({_subject:"New Somali PUBG UC Store order "+code,order:code,package:pkgLabel(p),price:money(p.price),
+      player_id:id,player_name:$("playerName").value.trim(),payment:PAYMENTS[selPay],
+      buyer:user?user.name+" <"+user.email+">":"unknown"})}).catch(()=>{});
   localStorage.setItem("ucOrders",JSON.stringify(orders));
   renderOrders();
   $("sheetBox").innerHTML = `
     <div class="success">
       <div class="big">✅</div>
       <h3>Order placed!</h3>
-      <p class="note"><b>${pkgLabel(p)}</b> for Player ID <b>${id}</b></p>
+      <div class="card" style="text-align:left;margin-bottom:12px">
+        <b>🧾 Order summary</b>
+        <p class="note">Package: <b>${pkgLabel(p)}</b> — ${money(p.price)}<br>
+        Player ID: <b>${id}</b><br>
+        PUBG name: <b>${$("playerName").value.trim()||"—"}</b><br>
+        Buyer: <b>${user?user.name+" ("+user.email+")":"—"}</b></p>
+      </div>
       <div class="code">${code}</div>
       <div class="card" style="text-align:left;margin-bottom:14px">
         <b>💳 Pay inside the app steps</b>
