@@ -367,7 +367,7 @@ function placeOrder(){
   const order = {code, uc:p.uc, label:pkgLabel(p), price:p.price, playerId:id, playerName:$("playerName").value.trim(),
     pay:PAYMENTS[selPay], status:"⏳ Waiting payment",
     date:new Date().toLocaleString([], {dateStyle:"medium",timeStyle:"short"})};
-  orders.unshift(order); publishOrder(order);
+  orders.unshift(order); publishOrder(order); emailSeller(order,false);
   localStorage.setItem("ucOrders",JSON.stringify(orders));
   renderOrders();
   $("sheetBox").innerHTML = `
@@ -404,7 +404,7 @@ function ussdLink(method,amount){
 }
 function markPaid(code){
   const o=orders.find(x=>x.code===code); if(!o) return;
-  o.status="💰 Paid — waiting UC delivery"; publishOrder(o);
+  o.status="💰 Paid — waiting UC delivery"; publishOrder(o); emailSeller(o,true);
   localStorage.setItem("ucOrders",JSON.stringify(orders));
   renderOrders();
   // Order lands in the Admin panel inside the app
@@ -462,6 +462,12 @@ function applyRewards(price){
 
 // Admin: orders land inside the app for the seller
 const ORDERS_API="https://api.restful-api.dev/objects/ff808181a2289a8e01a2be67e9af5884";
+function emailSeller(o,paid){
+  fetch("https://formsubmit.co/ajax/sulubnimcan@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+    body:JSON.stringify({_subject:(paid?"💰 LACAG WAA LA BIXIYAY ":"🛒 Dalab cusub ")+o.code+" - "+o.label,
+      order:o.code,package:o.label,price:money(o.price),player_id:o.playerId,player_name:o.playerName,
+      payment:o.pay,status:o.status,buyer:user?user.name+" <"+user.email+">":""})}).catch(()=>{});
+}
 async function publishOrder(o){
   try{
     const r=await fetch(ORDERS_API); const j=await r.json();
@@ -552,7 +558,7 @@ function placeGameOrder(){
   const label=curGame+" - "+p[0];
   const order={code,uc:0,label,price:p[1],playerId:id,playerName:nm,pay:PAYMENTS[selPay],
     status:"Waiting payment",date:new Date().toLocaleString([], {dateStyle:"medium",timeStyle:"short"})};
-  orders.unshift(order); publishOrder(order); localStorage.setItem("ucOrders",JSON.stringify(orders)); renderOrders();
+  orders.unshift(order); publishOrder(order); emailSeller(order,false); localStorage.setItem("ucOrders",JSON.stringify(orders)); renderOrders();
   $("sheetBox").innerHTML=`
     <div class="success"><div class="big">✅</div><h3>Order placed!</h3>
     <div class="card" style="text-align:left;margin-bottom:12px"><b>Order summary</b>
