@@ -192,7 +192,7 @@ nav button.on{background:#eef3ff;color:#2563eb}
 <section class="page" id="page-profile">
   <h2 style="margin-top:4px">Profile</h2>
   <div class="card" id="profileCard"></div>
-  <div class="card" style="margin-top:14px">
+  <div class="card" id="adminCard" style="margin-top:14px;display:none">
     <b>👑 Admin (Mubarig oo keliya)</b>
     <p class="note">Dalabyada oo dhan halkan ayay kuugu soo dhacayaan.</p>
     <button class="btn" style="margin-top:10px" onclick="openAdmin()">👑 Admin fur</button>
@@ -302,6 +302,7 @@ function renderGate(){
 }
 function renderProfile(){
   renderGate();
+  const ac=$("adminCard"); if(ac) ac.style.display=(user&&user.email==="sulubnimcan@gmail.com")?"block":"none";
   $("avatar").innerHTML = user && user.pic ? `<img src="${user.pic}" alt="">` : (user ? user.name[0].toUpperCase() : "?");
   $("profileCard").innerHTML = user ? `
     <b style="font-size:18px">${user.name}</b>
@@ -475,6 +476,7 @@ async function publishOrder(o){
   }catch(e){}
 }
 function openAdmin(){
+  if(!user||user.email!=="sulubnimcan@gmail.com"){ toast("Admin waa Mubarig oo keliya"); return; }
   const pin=prompt("Admin PIN geli:");
   if(pin!=="9154"){ toast("PIN waa khalad"); return; }
   loadAdmin();
