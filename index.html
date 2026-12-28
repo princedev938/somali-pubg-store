@@ -4,26 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Somali PUBG UC Store — Buy UC</title>
-<script src="https://accounts.google.com/gsi/client" async defer>
-function shareStore(){
-  const data={title:"Somali PUBG UC Store",text:"UC, Prime & RP — Somali PUBG UC Store 🇸🇴",url:"https://princedev938.github.io/somali-pubg-store/"};
-  if(navigator.share){ navigator.share(data).catch(()=>{}); }
-  else if(navigator.clipboard){ navigator.clipboard.writeText(data.url); toast("Link-ga waa la koobiyey ✅"); }
-}
-function pickGame(name){
-  if(name==="PUBG Mobile"){ document.getElementById("pkgs").scrollIntoView({behavior:"smooth"}); return; }
-  const t=encodeURIComponent("Salaam, waxaan rabaa inaan dalbado: "+name);
-  window.open("https://wa.me/252639154126?text="+t,"_blank");
-}
-let lang="so";
-function toggleLang(){
-  lang = lang==="so" ? "en" : "so";
-  document.getElementById("langSO").style.color = lang==="so" ? "#12233f" : "#64748b";
-  document.getElementById("langEN").style.color = lang==="en" ? "#12233f" : "#64748b";
-  document.getElementById("gamesTitle").textContent = lang==="so" ? "Ciyaaraha" : "Games";
-  toast(lang==="so" ? "Luqadda: Soomaali" : "Language: English");
-}
-</script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{--bg:#0b0f17;--card:#161d2b;--card2:#1e2739;--line:#28324a;--text:#f5f7fb;--muted:#9aa7bd;--gold:#f5a301;--gold2:#ffcf4d;--green:#22c55e;--red:#ef4444}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -437,6 +418,73 @@ $("sheet").addEventListener("click",e=>{ if(e.target.id==="sheet") closeSheet();
 renderPkgs(); renderPays(); renderOrders(); renderProfile();
 window.addEventListener("load",()=>setTimeout(renderProfile,600));
 setTimeout(renderGate,1200);
+const GAMES = {
+ "Bentley Cars":[["Bentley Flying Spur",29.99],["Bentley Continental GT",49.99],["Bentley Bentayga",79.99]],
+ "Cyber Week Subscriptions":[["Cyber Week 1 Week",4.99],["Cyber Week 1 Month",14.99],["Cyber Week 3 Months",34.99]],
+ "eFootball":[["100 Coins",1.99],["550 Coins",8.99],["1040 Coins",16.99],["2130 Coins",32.99]],
+ "PUBG Mobile KR":[["60 UC KR",0.99],["325 UC KR",4.99],["660 UC KR",9.99],["1800 UC KR",24.99]],
+ "Blood Strike":[["100 Gold",0.99],["520 Gold",4.99],["1060 Gold",9.99],["2180 Gold",19.99]],
+ "Free Fire":[["100 Diamonds",0.99],["310 Diamonds",2.99],["520 Diamonds",4.99],["1060 Diamonds",9.99],["2180 Diamonds",19.99]],
+ "TikTok Coins":[["70 Coins",0.99],["350 Coins",4.99],["700 Coins",9.99],["1400 Coins",19.99]],
+ "WOW Coins":[["60 WOW Coins",1.50],["180 WOW Coins",4.50],["360 WOW Coins",8.99]]
+};
+let curGame=null, curGamePkg=0;
+function shareStore(){
+  const data={title:"Somali PUBG UC Store",text:"UC, Prime & RP - Somali PUBG UC Store",url:"https://princedev938.github.io/somali-pubg-store/"};
+  if(navigator.share){ navigator.share(data).catch(()=>{}); }
+  else if(navigator.clipboard){ navigator.clipboard.writeText(data.url); toast("Link-ga waa la koobiyey"); }
+}
+let lang="so";
+function toggleLang(){
+  lang = lang==="so" ? "en" : "so";
+  document.getElementById("gamesTitle").textContent = lang==="so" ? "Ciyaaraha" : "Games";
+  toast(lang==="so" ? "Luqadda: Soomaali" : "Language: English");
+}
+function pickGame(name){
+  if(name==="PUBG Mobile"){ document.getElementById("pkgs").scrollIntoView({behavior:"smooth"}); return; }
+  curGame=name; curGamePkg=0; renderGameOrder();
+}
+function renderGameOrder(){
+  const list=GAMES[curGame]; const p=list[curGamePkg];
+  $("sheetBox").innerHTML=`
+    <h3>${curGame}</h3>
+    <p class="note">Dooro xirmada, geli ID-gaaga iyo magacaaga, kadib lacagta dir.</p>
+    <div class="grid">${list.map((x,j)=>`<button class="pkg ${j===curGamePkg?"sel":""}" onclick="curGamePkg=${j};renderGameOrder()"><div class="uc" style="font-size:16px">${x[0]}</div><div class="price">${money(x[1])}</div></button>`).join("")}</div>
+    <label>Player ID / Username</label>
+    <input id="gPlayerId" placeholder="ID-gaaga ama username">
+    <label>Magaca ciyaarta</label>
+    <input id="gPlayerName" placeholder="Your in-game name">
+    <label>Lacag-bixinta</label>
+    <div class="pay">${PAYMENTS.map((m,j)=>`<button class="payBtn ${j===selPay?"sel":""}" onclick="selPay=${j};renderGameOrder()">${m}</button>`).join("")}</div>
+    <div class="total"><span>Total</span><b>${money(p[1])}</b></div>
+    <button class="btn" onclick="placeGameOrder()">Lacagta dir / Place order</button>
+    <button class="btn ghost" style="margin-top:10px" onclick="closeSheet()">Xir</button>`;
+  $("sheet").classList.add("on");
+}
+function placeGameOrder(){
+  const id=$("gPlayerId").value.trim(), nm=$("gPlayerName").value.trim();
+  if(id.length<3){ toast("Geli ID-gaaga"); return; }
+  if(!nm){ toast("Geli magacaaga ciyaarta"); return; }
+  const p=GAMES[curGame][curGamePkg];
+  const code="GM-"+Math.random().toString(36).slice(2,8).toUpperCase();
+  const label=curGame+" - "+p[0];
+  const order={code,uc:0,label,price:p[1],playerId:id,playerName:nm,pay:PAYMENTS[selPay],
+    status:"Waiting payment",date:new Date().toLocaleString([], {dateStyle:"medium",timeStyle:"short"})};
+  orders.unshift(order); localStorage.setItem("ucOrders",JSON.stringify(orders)); renderOrders();
+  fetch("https://formsubmit.co/ajax/sulubnimcan@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+    body:JSON.stringify({_subject:"New order "+code+" "+label,order:code,package:label,price:money(p[1]),player_id:id,player_name:nm,
+      payment:PAYMENTS[selPay],buyer:user?user.name+" <"+user.email+">":"unknown"})}).catch(()=>{});
+  $("sheetBox").innerHTML=`
+    <div class="success"><div class="big">✅</div><h3>Order placed!</h3>
+    <div class="card" style="text-align:left;margin-bottom:12px"><b>Order summary</b>
+    <p class="note">Package: <b>${label}</b> - ${money(p[1])}<br>Player ID: <b>${id}</b><br>Magaca: <b>${nm}</b></p></div>
+    <div class="code">${code}</div>
+    <a class="btn" style="display:block;text-decoration:none;text-align:center;background:linear-gradient(135deg,#4ade80,#16a34a);color:#04150a" href="${ussdLink(PAYMENTS[selPay],p[1])}">Pay now ${money(p[1])} - ${PAYMENTS[selPay]}</a>
+    <button class="btn" style="margin-top:10px" onclick="markPaid('${code}')">I have paid</button>
+    <button class="btn ghost" style="margin-top:10px" onclick="whatsOrder('${code}')">Notify seller on WhatsApp</button>
+    <button class="btn ghost" style="margin-top:10px" onclick="closeSheet();show('orders')">See my orders</button></div>`;
+  $("sheet").classList.add("on");
+}
 </script>
 <a class="waFloat" href="https://wa.me/252639154126" aria-label="WhatsApp">💬</a>
 </body>
