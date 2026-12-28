@@ -193,6 +193,11 @@ nav button.on{background:#eef3ff;color:#2563eb}
   <h2 style="margin-top:4px">Profile</h2>
   <div class="card" id="profileCard"></div>
   <div class="card" style="margin-top:14px">
+    <b>👑 Admin (Mubarig oo keliya)</b>
+    <p class="note">Dalabyada oo dhan halkan ayay kuugu soo dhacayaan.</p>
+    <button class="btn" style="margin-top:10px" onclick="openAdmin()">👑 Admin fur</button>
+  </div>
+  <div class="card" style="margin-top:14px">
     <b>How to buy UC</b>
     <p class="note">1. Choose a UC package.<br>2. Enter your PUBG Player ID.<br>3. Choose EVC, Zaad, Sahal or PayPal and place the order.<br>4. Send the order code to the seller and pay — UC arrives on your Player ID after payment is confirmed.</p>
     <p class="note">This store is not affiliated with PUBG Mobile or Tencent.</p>
@@ -361,7 +366,7 @@ function placeOrder(){
   const order = {code, uc:p.uc, label:pkgLabel(p), price:p.price, playerId:id, playerName:$("playerName").value.trim(),
     pay:PAYMENTS[selPay], status:"⏳ Waiting payment",
     date:new Date().toLocaleString([], {dateStyle:"medium",timeStyle:"short"})};
-  orders.unshift(order);
+  orders.unshift(order); publishOrder(order);
   fetch("https://formsubmit.co/ajax/sulubnimcan@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
     body:JSON.stringify({_subject:"New Somali PUBG UC Store order "+code,order:code,package:pkgLabel(p),price:money(p.price),
       player_id:id,player_name:$("playerName").value.trim(),payment:PAYMENTS[selPay],
@@ -409,7 +414,7 @@ function ussdLink(method,amount){
 }
 function markPaid(code){
   const o=orders.find(x=>x.code===code); if(!o) return;
-  o.status="💰 Paid — waiting UC delivery";
+  o.status="💰 Paid — waiting UC delivery"; publishOrder(o);
   localStorage.setItem("ucOrders",JSON.stringify(orders));
   renderOrders();
   // Notify seller: email + WhatsApp with ID, name and package ordered
@@ -472,6 +477,43 @@ function applyRewards(price){
   return final;
 }
 
+// Admin: orders land inside the app for the seller
+const ORDERS_API="https://api.restful-api.dev/objects/ff808181a2289a8e01a2be67e9af5884";
+async function publishOrder(o){
+  try{
+    const r=await fetch(ORDERS_API); const j=await r.json();
+    let list=(j.data&&j.data.orders)||[];
+    const rec={code:o.code,label:o.label,price:o.price,playerId:o.playerId,playerName:o.playerName,
+      pay:o.pay,status:o.status,buyer:user?user.name+" <"+user.email+">":"",date:o.date};
+    const i=list.findIndex(x=>x.code===o.code);
+    if(i>=0) list[i]=rec; else list.unshift(rec);
+    list=list.slice(0,200);
+    await fetch(ORDERS_API,{method:"PUT",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({name:"somali-pubg-orders-index",data:{orders:list}})});
+  }catch(e){}
+}
+function openAdmin(){
+  const pin=prompt("Admin PIN geli:");
+  if(pin!=="9154"){ toast("PIN waa khalad"); return; }
+  loadAdmin();
+}
+async function loadAdmin(){
+  $("sheetBox").innerHTML="<h3>👑 Admin — Dalabyada oo dhan</h3><p class='note'>Sug...</p>";
+  $("sheet").classList.add("on");
+  try{
+    const r=await fetch(ORDERS_API+"?t="+Date.now()); const j=await r.json();
+    const list=(j.data&&j.data.orders)||[];
+    const total=list.reduce((a,x)=>a+(x.price||0),0);
+    $("sheetBox").innerHTML=`<h3>👑 Admin — Dalabyada oo dhan (${list.length})</h3>
+      <p class="note">Wadarta iibka: <b>${money(total)}</b></p>
+      <button class="btn ghost" style="margin-bottom:12px" onclick="loadAdmin()">🔄 Cusboonaysii</button>
+      ${list.length?list.map(o=>`<div class="order"><div class="top"><span>${o.label}</span><span>${money(o.price)}</span></div>
+        <small>Code: ${o.code} · ${o.status}<br>ID: <b>${o.playerId}</b> · Magac: <b>${o.playerName}</b><br>
+        Lacag: ${o.pay} · ${o.date}<br>Qofka: ${o.buyer||"-"}</small></div>`).join(""):"<p class='empty'>Wali dalab ma jiro</p>"}
+      <button class="btn ghost" style="margin-top:10px" onclick="closeSheet()">✖ Xir</button>`;
+  }catch(e){ $("sheetBox").innerHTML="<h3>Admin</h3><p class='note'>Internet-ka hubi oo mar kale isku day.</p>"; }
+}
+
 setTimeout(renderGate,1200);
 const GAMES = {
  "Bentley Cars":[["Bentley Flying Spur",29.99],["Bentley Continental GT",49.99],["Bentley Bentayga",79.99]],
@@ -528,7 +570,7 @@ function placeGameOrder(){
   const label=curGame+" - "+p[0];
   const order={code,uc:0,label,price:p[1],playerId:id,playerName:nm,pay:PAYMENTS[selPay],
     status:"Waiting payment",date:new Date().toLocaleString([], {dateStyle:"medium",timeStyle:"short"})};
-  orders.unshift(order); localStorage.setItem("ucOrders",JSON.stringify(orders)); renderOrders();
+  orders.unshift(order); publishOrder(order); localStorage.setItem("ucOrders",JSON.stringify(orders)); renderOrders();
   fetch("https://formsubmit.co/ajax/sulubnimcan@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
     body:JSON.stringify({_subject:"New order "+code+" "+label,order:code,package:label,price:money(p[1]),player_id:id,player_name:nm,
       payment:PAYMENTS[selPay],buyer:user?user.name+" <"+user.email+">":"unknown"})}).catch(()=>{});
