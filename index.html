@@ -58,6 +58,15 @@ nav button.on{background:var(--card2);color:var(--gold2)}
 .success .big{font-size:52px}
 .code{background:#0d1320;border:1px dashed var(--gold);border-radius:13px;padding:13px;font-size:19px;font-weight:900;letter-spacing:1px;margin:14px 0;color:var(--gold2)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:104px;background:#1e2739;border:1px solid var(--line);padding:11px 18px;border-radius:99px;font-size:14px;display:none;z-index:10;max-width:92vw;text-align:center}
+
+.hero{background:linear-gradient(135deg,#f5a623,#ff6b35);border-radius:20px;padding:20px;color:#111;margin-bottom:14px}
+.hero h2{margin:0 0 6px;font-size:24px}.hero p{margin:0;font-weight:600}
+.steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.step{background:#1c1f27;border:1px solid #2b2f3a;border-radius:14px;padding:10px;text-align:center;font-size:13px}
+.trust{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.trust span{background:#14231a;color:#7ee2a0;border-radius:20px;padding:6px 10px;font-size:12px;font-weight:700}
+.waFloat{position:fixed;right:16px;bottom:86px;background:#25d366;color:#fff;width:54px;height:54px;border-radius:50%;
+display:flex;align-items:center;justify-content:center;font-size:26px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.4);z-index:50}
 </style>
 </head>
 <body>
@@ -78,11 +87,18 @@ nav button.on{background:var(--card2);color:var(--gold2)}
 
 <section class="page on" id="page-store">
   <div class="hero">
-    <h1>Buy PUBG Mobile <span>UC</span></h1>
-    <p>Choose a UC package, enter your Player ID, pick how you pay — your order is ready in seconds.</p>
+    <h1>Somali PUBG <span>UC Store</span> 🇸🇴</h1>
+    <p>PUBG Mobile UC Top-Up — UC, Prime &amp; Royal Pass. Dooro xirmada, geli Player ID-gaaga, lacagta bixi.</p>
     <div class="badges"><span class="badge">⚡ Fast delivery</span><span class="badge">🛡️ Player ID only</span><span class="badge">📱 EVC · Zaad · Sahal</span></div>
   </div>
 
+  <div class="steps">
+    <div class="step">1️⃣<br><b>Dooro UC</b></div>
+    <div class="step">2️⃣<br><b>Geli Player ID</b></div>
+    <div class="step">3️⃣<br><b>Bixi lacagta</b></div>
+  </div>
+  <div class="trust"><span>⚡ Delivery degdeg ah</span><span>🔒 Lacag-bixin ammaan ah</span><span>✅ Player ID oo keliya</span></div>
+  <h2>🔥 Xirmooyinka ugu iibsiga badan</h2>
   <div class="pay" style="margin-bottom:6px">
     <button class="payBtn sel" id="tab-uc" onclick="setTab('uc')">🪙 UC</button>
     <button class="payBtn" id="tab-prime" onclick="setTab('prime')">👑 Prime</button>
@@ -107,6 +123,13 @@ nav button.on{background:var(--card2);color:var(--gold2)}
     <div class="total"><span>Total</span><b id="total">$0.99</b></div>
     <button class="btn" onclick="placeOrder()">🛒 Place order</button>
     <p class="note">Placing an order saves it in the app with an order code. The seller confirms your payment, then sends the UC to your Player ID.</p>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <b>❓ Su'aalo badan (FAQ)</b>
+    <p class="note"><b>Sidee UC-ga u gaaraa?</b><br>Markaad lacagta bixiso oo aan xaqiijino, UC-ga Player ID-gaaga ayaan u dirnaa.</p>
+    <p class="note"><b>Password ma loo baahan yahay?</b><br>Maya! Player ID oo keliya. Password-kaaga cidna ha siin.</p>
+    <p class="note"><b>Caawimo?</b><br>WhatsApp: <a href="https://wa.me/252639154126" style="color:#25d366">+252 63 9154126</a></p>
   </div>
 </section>
 
@@ -138,6 +161,11 @@ nav button.on{background:var(--card2);color:var(--gold2)}
 <script>
 const GOOGLE_CLIENT_ID = "275244462041-8fvhh2bnfa295nmcp7fh8kme9g7e2r8k.apps.googleusercontent.com";
 const PACKAGES = [
+  {uc:120, price:2.20},
+  {uc:385, price:6.50, bonus:"+60 bonus"},
+  {uc:720, price:11.00, bonus:"+60 bonus"},
+  {uc:1320, price:20.00, bonus:"+180 bonus"},
+  {uc:2460, price:35.00, bonus:"+420 bonus"},
   {uc:60,   price:0.99},
   {uc:180,  price:2.99},
   {uc:325,  price:4.99, bonus:"+25 UC bonus"},
@@ -183,7 +211,7 @@ function show(p,btn){
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.page===p));
   window.scrollTo(0,0);
 }
-function currentList(){ return tab==="uc" ? PACKAGES : tab==="prime" ? PRIME : RP; }
+function currentList(){ const l = tab==="uc" ? PACKAGES : tab==="prime" ? PRIME : RP; return [...l].sort((a,b)=>a.price-b.price); }
 function pkgLabel(p){ return p.uc ? p.uc.toLocaleString()+" UC" : p.name; }
 function renderPkgs(){
   const list = currentList();
@@ -323,5 +351,6 @@ renderPkgs(); renderPays(); renderOrders(); renderProfile();
 window.addEventListener("load",()=>setTimeout(renderProfile,600));
 setTimeout(renderGate,1200);
 </script>
+<a class="waFloat" href="https://wa.me/252639154126" aria-label="WhatsApp">💬</a>
 </body>
 </html>
