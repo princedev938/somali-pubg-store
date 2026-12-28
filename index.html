@@ -505,12 +505,12 @@ function renderGameOrder(){
   const list=GAMES[curGame]; const p=list[curGamePkg];
   $("sheetBox").innerHTML=`
     <h3>${curGame}</h3>
-    <p class="note">Dooro xirmada, geli ID-gaaga iyo magacaaga, kadib lacagta dir.</p>
+    <p class="note">${curGame==="Crypto" ? "Dooro USDT, geli wallet address-kaaga iyo network-ka, kadib lacagta dir." : curGame==="1xBet" ? "Dooro deposit-ka, geli 1xBet ID-gaaga iyo magacaaga, kadib lacagta dir." : "Dooro xirmada, geli ID-gaaga iyo magacaaga, kadib lacagta dir."}</p>
     <div class="grid">${list.map((x,j)=>`<button class="pkg ${j===curGamePkg?"sel":""}" onclick="curGamePkg=${j};renderGameOrder()"><div class="uc" style="font-size:16px">${x[0]}</div><div class="price">${money(x[1])}</div></button>`).join("")}</div>
-    <label>Player ID / Username</label>
-    <input id="gPlayerId" placeholder="ID-gaaga ama username">
-    <label>Magaca ciyaarta</label>
-    <input id="gPlayerName" placeholder="Your in-game name">
+    <label>${curGame==="Crypto" ? "Wallet address-kaaga (USDT)" : curGame==="1xBet" ? "1xBet ID-gaaga" : "Player ID / Username"}</label>
+    <input id="gPlayerId" placeholder="${curGame==="Crypto" ? "T... ama 0x... wallet address" : curGame==="1xBet" ? "1xBet account ID" : "ID-gaaga ama username"}">
+    <label>${curGame==="Crypto" ? "Network + magacaaga" : curGame==="1xBet" ? "Magaca 1xBet account-ka" : "Magaca ciyaarta"}</label>
+    <input id="gPlayerName" placeholder="${curGame==="Crypto" ? "TRC20 / BEP20 + magacaaga" : curGame==="1xBet" ? "Magaca account-kaaga 1xBet" : "Your in-game name"}">
     <label>Lacag-bixinta</label>
     <div class="pay">${PAYMENTS.map((m,j)=>`<button class="payBtn ${j===selPay?"sel":""}" onclick="selPay=${j};renderGameOrder()">${m}</button>`).join("")}</div>
     <div class="total"><span>Total</span><b>${money(p[1])}</b></div>
