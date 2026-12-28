@@ -61,6 +61,15 @@ nav button.on{background:var(--card2);color:var(--gold2)}
 </style>
 </head>
 <body>
+<div id="gate" style="position:fixed;inset:0;z-index:20;background:radial-gradient(900px 500px at 80% -10%,#3a2a05 0%,transparent 60%),#0b0f17;display:none;place-items:center;padding:20px">
+  <div style="max-width:400px;width:100%;text-align:center">
+    <div style="font-size:56px">🎮</div>
+    <h1 style="font-size:28px;margin:10px 0 6px">PUBG UC Store</h1>
+    <p style="color:#9aa7bd;line-height:1.55;margin-bottom:22px">Sign in with Google to buy UC.<br>Google ku soo gal si aad UC u iibsato.</p>
+    <div id="gateBtn" style="display:flex;justify-content:center"></div>
+    <p style="color:#9aa7bd;font-size:13px;margin-top:18px">⚡ Fast UC delivery · EVC · Zaad · Sahal</p>
+  </div>
+</div>
 <div class="wrap">
 <header>
   <div class="logo"><div class="logoMark">🎮</div><div><b>PUBG UC Store</b><small>Buy UC fast &amp; safe</small></div></div>
@@ -191,7 +200,17 @@ function renderOrders(){
     </div>`).join("")
     : `<div class="card empty">No orders yet.<br>Choose a UC package in the Store 🛒</div>`;
 }
+function renderGate(){
+  const g=$("gate");
+  if(user){ g.style.display="none"; return; }
+  g.style.display="grid";
+  if(window.google && google.accounts){
+    google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogle});
+    google.accounts.id.renderButton($("gateBtn"),{theme:"filled_blue",size:"large",width:300,text:"continue_with"});
+  }
+}
 function renderProfile(){
+  renderGate();
   $("avatar").innerHTML = user && user.pic ? `<img src="${user.pic}" alt="">` : (user ? user.name[0].toUpperCase() : "?");
   $("profileCard").innerHTML = user ? `
     <b style="font-size:18px">${user.name}</b>
@@ -233,12 +252,10 @@ function placeOrder(){
       <div class="code">${code}</div>
       <div class="card" style="text-align:left;margin-bottom:14px">
         <b>💳 Pay inside the app steps</b>
-        <p class="note">1. Open <b>${PAYMENTS[selPay]}</b> on your phone.<br>
-        2. Send <b>${money(p.price)}</b> to <b>+252 63 9154126</b>.<br>
-        3. Come back here and tap <b>“I have paid”</b>.<br>
-        4. Your UC is sent to Player ID <b>${id}</b> after payment is confirmed. Track it in <b>Orders</b>.</p>
+        <p class="note">Tap the green button — your phone opens <b>${PAYMENTS[selPay]}</b> with the number <b>639154126</b> and amount <b>${money(p.price)}</b> already filled. Just enter your PIN to confirm. Then come back and tap <b>“I have paid”</b>.</p>
       </div>
-      <button class="btn" onclick="markPaid('${code}')">✅ I have paid ${money(p.price)}</button>
+      <a class="btn" style="display:block;text-decoration:none;text-align:center;background:linear-gradient(135deg,#4ade80,#16a34a);color:#04150a" href="${ussdLink(PAYMENTS[selPay],p.price)}">📲 Pay now ${money(p.price)} — ${PAYMENTS[selPay]}</a>
+      <button class="btn" style="margin-top:10px" onclick="markPaid('${code}')">✅ I have paid</button>
       <button class="btn ghost" style="margin-top:10px" onclick="whatsOrder('${code}')">💬 Notify seller on WhatsApp</button>
       <button class="btn ghost" style="margin-top:10px" onclick="copyOrder('${code}')">📋 Copy order details</button>
       <button class="btn ghost" style="margin-top:10px" onclick="closeSheet();show('orders')">🧾 See my orders</button>
@@ -251,12 +268,30 @@ function whatsOrder(code){
   const text = `Salaam, waxaan rabaa PUBG UC.\nOrder: ${o.code}\n${o.label||o.uc+" UC"} — ${money(o.price)}\nPlayer ID: ${o.playerId}${o.playerName?"\nPlayer name: "+o.playerName:""}\nPayment: ${o.pay}`;
   window.open("https://wa.me/"+SELLER_WHATSAPP+"?text="+encodeURIComponent(text),"_blank");
 }
+function ussdLink(method,amount){
+  const num="639154126", amt=amount.toFixed(2);
+  let code;
+  if(method==="Zaad") code="*880*"+num+"*"+amt+"#";
+  else if(method==="EVC Plus") code="*712*"+num+"*"+amt+"#";
+  else if(method==="Sahal") code="*855#";
+  else return "https://www.paypal.com/";
+  return "tel:"+code.replace(/#/g,"%23");
+}
 function markPaid(code){
   const o=orders.find(x=>x.code===code); if(!o) return;
   o.status="💰 Paid — waiting UC delivery";
   localStorage.setItem("ucOrders",JSON.stringify(orders));
-  renderOrders(); closeSheet(); show("orders");
-  toast("Payment marked ✅ UC will be sent to "+o.playerId);
+  renderOrders();
+  $("sheetBox").innerHTML=`
+    <div class="success">
+      <div class="big">🎉</div>
+      <h3>Mahadsanid! Order received</h3>
+      <p class="note">Your <b>${o.label||o.uc+" UC"}</b> order is confirmed.<br>
+      UC will be sent to Player ID <b>${o.playerId}</b> after your payment is checked.<br>
+      Order code: <b>${o.code}</b></p>
+      <button class="btn" style="margin-top:14px" onclick="closeSheet();show('orders')">🧾 Track my order</button>
+      <button class="btn ghost" style="margin-top:10px" onclick="whatsOrder('${o.code}')">💬 Notify seller on WhatsApp</button>
+    </div>`;
 }
 function copyOrder(code){
   const o = orders.find(x=>x.code===code); if(!o) return;
@@ -268,6 +303,7 @@ function closeSheet(){ $("sheet").classList.remove("on"); }
 $("sheet").addEventListener("click",e=>{ if(e.target.id==="sheet") closeSheet(); });
 renderPkgs(); renderPays(); renderOrders(); renderProfile();
 window.addEventListener("load",()=>setTimeout(renderProfile,600));
+setTimeout(renderGate,1200);
 </script>
 </body>
 </html>
