@@ -74,7 +74,11 @@ nav button.on{background:var(--card2);color:var(--gold2)}
     <div class="badges"><span class="badge">⚡ Fast delivery</span><span class="badge">🛡️ Player ID only</span><span class="badge">📱 EVC · Zaad · Sahal</span></div>
   </div>
 
-  <h2>1 · Choose UC package</h2>
+  <div class="pay" style="margin-bottom:6px">
+    <button class="payBtn sel" id="tab-uc" onclick="setTab('uc')">🪙 UC</button>
+    <button class="payBtn" id="tab-prime" onclick="setTab('prime')">👑 Prime</button>
+  </div>
+  <h2>1 · Choose package</h2>
   <div class="grid" id="pkgs"></div>
 
   <h2>2 · Your PUBG account</h2>
@@ -83,7 +87,8 @@ nav button.on{background:var(--card2);color:var(--gold2)}
     <input id="playerId" inputmode="numeric" placeholder="e.g. 5123456789">
     <label>Player name (optional)</label>
     <input id="playerName" placeholder="Your in-game name">
-    <p class="note">⚠️ Check your Player ID carefully — UC is sent to this ID. Never share your PUBG password with anyone.</p>
+    <button class="btn ghost" style="margin-top:14px" onclick="verifyId()">✔️ Verify Player ID</button>
+    <p class="note" id="verifyMsg">⚠️ Check your Player ID carefully — UC is sent to this ID. Never share your PUBG password with anyone.</p>
   </div>
 
   <h2>3 · Payment method</h2>
@@ -132,6 +137,23 @@ const PACKAGES = [
   {uc:8100, price:99.99, bonus:"+2100 UC bonus"}
 ];
 const PAYMENTS = ["EVC Plus","Zaad","Sahal","PayPal"];
+const PRIME = [
+  {uc:0, name:"Prime (1 month)", price:4.99, bonus:"Daily rewards + RP missions"},
+  {uc:0, name:"Prime Plus (1 month)", price:9.99, bonus:"More daily UC + exclusive items", tag:"POPULAR"},
+  {uc:0, name:"Prime Plus (3 months)", price:27.99, bonus:"Best for Royal Pass players"}
+];
+let tab = "uc";
+function setTab(t){ tab=t; selPkg=0;
+  document.getElementById("tab-uc").classList.toggle("sel",t==="uc");
+  document.getElementById("tab-prime").classList.toggle("sel",t==="prime");
+  renderPkgs();
+}
+function verifyId(){
+  const id=document.getElementById("playerId").value.trim();
+  const m=document.getElementById("verifyMsg");
+  if(/^\d{5,}$/.test(id)){ m.innerHTML="✅ Player ID <b>"+id+"</b> looks correct. UC will be sent to this ID."; }
+  else { m.innerHTML="❌ Enter your Player ID numbers only — find it under your name in PUBG Mobile profile."; }
+}
 let selPkg = 3, selPay = 0;
 let user = JSON.parse(localStorage.getItem("ucUser")||"null");
 let orders = JSON.parse(localStorage.getItem("ucOrders")||"[]");
@@ -145,15 +167,18 @@ function show(p,btn){
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.page===p));
   window.scrollTo(0,0);
 }
+function currentList(){ return tab==="uc" ? PACKAGES : PRIME; }
+function pkgLabel(p){ return p.uc ? p.uc.toLocaleString()+" UC" : p.name; }
 function renderPkgs(){
-  $("pkgs").innerHTML = PACKAGES.map((p,i)=>`
+  const list = currentList();
+  $("pkgs").innerHTML = list.map((p,i)=>`
     <button class="pkg ${i===selPkg?"sel":""}" onclick="selPkg=${i};renderPkgs()">
       ${p.tag?`<span class="tag">${p.tag}</span>`:""}
-      <div class="uc">${p.uc.toLocaleString()} <span>UC</span></div>
+      <div class="uc">${p.uc?p.uc.toLocaleString()+' <span>UC</span>':p.name}</div>
       <div class="price">${money(p.price)}</div>
       ${p.bonus?`<div class="bonus">${p.bonus}</div>`:""}
     </button>`).join("");
-  $("total").textContent = money(PACKAGES[selPkg].price);
+  $("total").textContent = money(list[selPkg].price);
 }
 function renderPays(){
   $("pays").innerHTML = PAYMENTS.map((p,i)=>`<button class="payBtn ${i===selPay?"sel":""}" onclick="selPay=${i};renderPays()">${p}</button>`).join("");
@@ -161,7 +186,7 @@ function renderPays(){
 function renderOrders(){
   $("orders").innerHTML = orders.length ? orders.map(o=>`
     <div class="order">
-      <div class="top"><span>${o.uc.toLocaleString()} UC · ${money(o.price)}</span><span class="status">${o.status}</span></div>
+      <div class="top"><span>${o.label||o.uc.toLocaleString()+" UC"} · ${money(o.price)}</span><span class="status">${o.status}</span></div>
       <small>Order code: <b>${o.code}</b><br>Player ID: ${o.playerId}${o.playerName?" ("+o.playerName+")":""}<br>Payment: ${o.pay} · ${o.date}</small>
     </div>`).join("")
     : `<div class="card empty">No orders yet.<br>Choose a UC package in the Store 🛒</div>`;
@@ -192,9 +217,9 @@ function logout(){ user=null; localStorage.removeItem("ucUser"); renderProfile()
 function placeOrder(){
   const id = $("playerId").value.trim();
   if(!/^\d{5,}$/.test(id)){ toast("Enter your correct Player ID (numbers only)"); $("playerId").focus(); return; }
-  const p = PACKAGES[selPkg];
+  const p = currentList()[selPkg];
   const code = "UC-" + Math.random().toString(36).slice(2,8).toUpperCase();
-  const order = {code, uc:p.uc, price:p.price, playerId:id, playerName:$("playerName").value.trim(),
+  const order = {code, uc:p.uc, label:pkgLabel(p), price:p.price, playerId:id, playerName:$("playerName").value.trim(),
     pay:PAYMENTS[selPay], status:"⏳ Waiting payment",
     date:new Date().toLocaleString([], {dateStyle:"medium",timeStyle:"short"})};
   orders.unshift(order);
@@ -204,9 +229,17 @@ function placeOrder(){
     <div class="success">
       <div class="big">✅</div>
       <h3>Order placed!</h3>
-      <p class="note">${p.uc.toLocaleString()} UC for Player ID <b>${id}</b><br>Pay <b>${money(p.price)}</b> with ${PAYMENTS[selPay]}, then send this code to the seller:</p>
+      <p class="note"><b>${pkgLabel(p)}</b> for Player ID <b>${id}</b></p>
       <div class="code">${code}</div>
-      <button class="btn" style="background:linear-gradient(135deg,#4ade80,#16a34a);color:#04150a" onclick="whatsOrder('${code}')">💬 Send order on WhatsApp</button>
+      <div class="card" style="text-align:left;margin-bottom:14px">
+        <b>💳 Pay inside the app steps</b>
+        <p class="note">1. Open <b>${PAYMENTS[selPay]}</b> on your phone.<br>
+        2. Send <b>${money(p.price)}</b> to <b>+252 63 9154126</b>.<br>
+        3. Come back here and tap <b>“I have paid”</b>.<br>
+        4. Your UC is sent to Player ID <b>${id}</b> after payment is confirmed. Track it in <b>Orders</b>.</p>
+      </div>
+      <button class="btn" onclick="markPaid('${code}')">✅ I have paid ${money(p.price)}</button>
+      <button class="btn ghost" style="margin-top:10px" onclick="whatsOrder('${code}')">💬 Notify seller on WhatsApp</button>
       <button class="btn ghost" style="margin-top:10px" onclick="copyOrder('${code}')">📋 Copy order details</button>
       <button class="btn ghost" style="margin-top:10px" onclick="closeSheet();show('orders')">🧾 See my orders</button>
     </div>`;
@@ -215,12 +248,19 @@ function placeOrder(){
 const SELLER_WHATSAPP = "252639154126";
 function whatsOrder(code){
   const o = orders.find(x=>x.code===code); if(!o) return;
-  const text = `Salaam, waxaan rabaa PUBG UC.\nOrder: ${o.code}\n${o.uc} UC — ${money(o.price)}\nPlayer ID: ${o.playerId}${o.playerName?"\nPlayer name: "+o.playerName:""}\nPayment: ${o.pay}`;
+  const text = `Salaam, waxaan rabaa PUBG UC.\nOrder: ${o.code}\n${o.label||o.uc+" UC"} — ${money(o.price)}\nPlayer ID: ${o.playerId}${o.playerName?"\nPlayer name: "+o.playerName:""}\nPayment: ${o.pay}`;
   window.open("https://wa.me/"+SELLER_WHATSAPP+"?text="+encodeURIComponent(text),"_blank");
+}
+function markPaid(code){
+  const o=orders.find(x=>x.code===code); if(!o) return;
+  o.status="💰 Paid — waiting UC delivery";
+  localStorage.setItem("ucOrders",JSON.stringify(orders));
+  renderOrders(); closeSheet(); show("orders");
+  toast("Payment marked ✅ UC will be sent to "+o.playerId);
 }
 function copyOrder(code){
   const o = orders.find(x=>x.code===code); if(!o) return;
-  const text = `PUBG UC Order ${o.code}\n${o.uc} UC — ${money(o.price)}\nPlayer ID: ${o.playerId}${o.playerName?"\nPlayer name: "+o.playerName:""}\nPayment: ${o.pay}`;
+  const text = `PUBG UC Order ${o.code}\n${o.label||o.uc+" UC"} — ${money(o.price)}\nPlayer ID: ${o.playerId}${o.playerName?"\nPlayer name: "+o.playerName:""}\nPayment: ${o.pay}`;
   navigator.clipboard && navigator.clipboard.writeText(text);
   toast("Order details copied 📋");
 }
