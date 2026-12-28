@@ -171,7 +171,7 @@ nav button.on{background:#eef3ff;color:#2563eb}
   <h2>1 · Choose package</h2>
   <div class="grid" id="pkgs"></div>
 
-  <h2>2 · Your PUBG account</h2>
+  <div style="display:none"><h2>2 · Your PUBG account</h2>
   <div class="card">
     <label>Player ID (UID)</label>
     <input id="playerId" inputmode="numeric" placeholder="e.g. 5123456789">
@@ -187,7 +187,7 @@ nav button.on{background:#eef3ff;color:#2563eb}
     <div class="total"><span>Total</span><b id="total">$0.99</b></div>
     <button class="btn" onclick="placeOrder()">🛒 Place order</button>
     <p class="note">Placing an order saves it in the app with an order code. The seller confirms your payment, then sends the UC to your Player ID.</p>
-  </div>
+  </div></div>
 
   <div class="card" style="margin-top:16px">
     <b>❓ Su'aalo badan (FAQ)</b>
@@ -280,7 +280,7 @@ function pkgLabel(p){ return p.uc ? p.uc.toLocaleString()+" UC" : p.name; }
 function renderPkgs(){
   const list = currentList();
   $("pkgs").innerHTML = list.map((p,i)=>`
-    <button class="pkg ${i===selPkg?"sel":""}" onclick="selPkg=${i};renderPkgs()">
+    <button class="pkg ${i===selPkg?"sel":""}" onclick="openOrder(${i})">
       ${p.tag?`<span class="tag">${p.tag}</span>`:""}
       <div class="uc">${p.uc?p.uc.toLocaleString()+' <span>UC</span>':p.name}</div>
       <div class="price">${money(p.price)}</div>
@@ -332,6 +332,29 @@ function onGoogle(resp){
   }catch(e){ toast("Google sign-in failed, try again"); }
 }
 function logout(){ user=null; localStorage.removeItem("ucUser"); renderProfile(); }
+function openOrder(i){
+  selPkg=i; renderPkgs();
+  const p=currentList()[i];
+  $("sheetBox").innerHTML=`
+    <h3>${pkgLabel(p)} — ${money(p.price)}</h3>
+    <p class="note">Geli Player ID-gaaga iyo magacaaga PUBG, kadib lacagta dir.</p>
+    <label>Player ID (UID)</label>
+    <input id="sPlayerId" inputmode="numeric" placeholder="e.g. 5123456789" value="${$("playerId").value}">
+    <label>Magaca PUBG</label>
+    <input id="sPlayerName" placeholder="Your in-game name" value="${$("playerName").value}">
+    <label>Lacag-bixinta</label>
+    <div class="pay">${PAYMENTS.map((m,j)=>`<button class="payBtn ${j===selPay?"sel":""}" onclick="selPay=${j};openOrder(${i})">${m}</button>`).join("")}</div>
+    <div class="total"><span>Total</span><b>${money(p.price)}</b></div>
+    <button class="btn" onclick="confirmOrder()">💸 Lacagta dir / Place order</button>
+    <button class="btn ghost" style="margin-top:10px" onclick="closeSheet()">✖ Xir</button>
+    <p class="note">⚠️ Player ID-ga si fiican u hubi. Password-kaaga cidna ha siin.</p>`;
+  $("sheet").classList.add("on");
+}
+function confirmOrder(){
+  $("playerId").value=$("sPlayerId").value;
+  $("playerName").value=$("sPlayerName").value;
+  placeOrder();
+}
 function placeOrder(){
   const id = $("playerId").value.trim();
   if(!/^\d{5,}$/.test(id)){ toast("Enter your correct Player ID (numbers only)"); $("playerId").focus(); return; }
