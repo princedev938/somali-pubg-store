@@ -4,7 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Somali PUBG UC Store — Buy UC</title>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://accounts.google.com/gsi/client" async defer>
+function shareStore(){
+  const data={title:"Somali PUBG UC Store",text:"UC, Prime & RP — Somali PUBG UC Store 🇸🇴",url:"https://princedev938.github.io/somali-pubg-store/"};
+  if(navigator.share){ navigator.share(data).catch(()=>{}); }
+  else if(navigator.clipboard){ navigator.clipboard.writeText(data.url); toast("Link-ga waa la koobiyey ✅"); }
+}
+function pickGame(name){
+  if(name==="PUBG Mobile"){ document.getElementById("pkgs").scrollIntoView({behavior:"smooth"}); return; }
+  const t=encodeURIComponent("Salaam, waxaan rabaa inaan dalbado: "+name);
+  window.open("https://wa.me/252639154126?text="+t,"_blank");
+}
+let lang="so";
+function toggleLang(){
+  lang = lang==="so" ? "en" : "so";
+  document.getElementById("langSO").style.color = lang==="so" ? "#12233f" : "#64748b";
+  document.getElementById("langEN").style.color = lang==="en" ? "#12233f" : "#64748b";
+  document.getElementById("gamesTitle").textContent = lang==="so" ? "Ciyaaraha" : "Games";
+  toast(lang==="so" ? "Luqadda: Soomaali" : "Language: English");
+}
+</script>
 <style>
 :root{--bg:#0b0f17;--card:#161d2b;--card2:#1e2739;--line:#28324a;--text:#f5f7fb;--muted:#9aa7bd;--gold:#f5a301;--gold2:#ffcf4d;--green:#22c55e;--red:#ef4444}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -67,6 +86,31 @@ nav button.on{background:var(--card2);color:var(--gold2)}
 .trust span{background:#14231a;color:#7ee2a0;border-radius:20px;padding:6px 10px;font-size:12px;font-weight:700}
 .waFloat{position:fixed;right:16px;bottom:86px;background:#25d366;color:#fff;width:54px;height:54px;border-radius:50%;
 display:flex;align-items:center;justify-content:center;font-size:26px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.4);z-index:50}
+
+:root{--bg:#f4f6fb;--card:#ffffff;--card2:#eef3ff;--line:#dbe4f3;--text:#12233f;--muted:#64748b;--gold:#2563eb;--gold2:#1d4ed8}
+body{background:linear-gradient(180deg,#fff7e8,#f4f6fb 320px);color:var(--text)}
+header{background:#fff;border:1px solid var(--line);border-radius:24px;padding:12px 14px;box-shadow:0 8px 24px rgba(18,35,63,.06)}
+.logoMark{background:linear-gradient(135deg,#2563eb,#f5a301)}
+.avatar{background:#eef3ff}
+.hero{background:linear-gradient(120deg,#0b2a5b,#123a7a 55%,#7a1d1d);color:#fff;border:0;box-shadow:0 14px 30px rgba(11,42,91,.25)}
+.hero p{color:#dbeafe}.hero h1 span{color:#ffcf4d}
+.badge{background:#ffffff22;border-color:#ffffff44;color:#fff}
+.step,.card,.pkg,.order{background:#fff;border-color:var(--line);box-shadow:0 6px 18px rgba(18,35,63,.05)}
+.pkg.sel{background:#eef3ff;border-color:#2563eb}
+input,select,.payBtn,.code{background:#f8fafc;color:var(--text)}
+.payBtn.sel{border-color:#2563eb;color:#1d4ed8;background:#eef3ff}
+.btn{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff}
+.btn.ghost{background:#eef3ff;color:#12233f}
+nav{background:#fffffff2;border-color:var(--line);box-shadow:0 10px 28px rgba(18,35,63,.12)}
+nav button.on{background:#eef3ff;color:#2563eb}
+.sheetBox{background:#fff}.toast{background:#12233f;color:#fff}
+.games{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.game{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;font:inherit;color:var(--text);padding:0;text-align:center;box-shadow:0 6px 18px rgba(18,35,63,.05)}
+.game .art{height:92px;display:grid;place-items:center;font-size:44px;position:relative}
+.game b{display:block;padding:10px 6px 12px;font-size:13.5px}
+.mode{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#fff;color:#2563eb;font-size:10px;font-weight:900;padding:3px 9px;border-radius:99px;letter-spacing:.5px}
+.lang{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 12px;font:inherit;font-weight:800;cursor:pointer;color:#64748b}
+.lang b{color:#12233f}
 </style>
 </head>
 <body>
@@ -81,7 +125,8 @@ display:flex;align-items:center;justify-content:center;font-size:26px;text-decor
 </div>
 <div class="wrap">
 <header>
-  <div class="logo"><div class="logoMark">🎮</div><div><b>Somali PUBG UC Store</b><small>Buy UC fast &amp; safe</small></div></div>
+  <div class="logo"><div class="logoMark">🎮</div><div><b>Somali PUBG UC Store</b><small>GAME TOP-UP · INTERNATIONAL</small></div></div>
+  <button class="lang" onclick="toggleLang()"><b id="langSO">SO</b> / <span id="langEN">EN</span></button>
   <div class="avatar" id="avatar">?</div>
 </header>
 
@@ -92,6 +137,25 @@ display:flex;align-items:center;justify-content:center;font-size:26px;text-decor
     <div class="badges"><span class="badge">⚡ Fast delivery</span><span class="badge">🛡️ Player ID only</span><span class="badge">📱 EVC · Zaad · Sahal</span></div>
   </div>
 
+  <div class="card" style="margin-bottom:16px;background:linear-gradient(120deg,#2563eb,#7c3aed);color:#fff;border:0">
+    <b style="font-size:18px">🔥 Dalbo hadda, UC-gaagu si degdeg ah ayuu kuu gaarayaa!</b>
+    <p style="margin-top:6px;opacity:.92">EVC · Zaad · Sahal — Player ID oo keliya, password looma baahna.</p>
+    <button class="btn" style="margin-top:12px;background:#fff;color:#1d4ed8" onclick="shareStore()">📤 La wadaag saaxiibbadaa</button>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <h2 style="text-align:center;margin-top:2px" id="gamesTitle">Games</h2>
+    <div class="games">
+      <button class="game" onclick="pickGame('PUBG Mobile')"><div class="art" style="background:linear-gradient(160deg,#f5a301,#7a4a00)">🪖<span class="mode">INSTANT</span></div><b>PUBG Mobile</b></button>
+      <button class="game" onclick="pickGame('Bentley Cars')"><div class="art" style="background:linear-gradient(160deg,#14532d,#052e16)">🚗<span class="mode">MANUAL</span></div><b>BENTLEY CARS</b></button>
+      <button class="game" onclick="pickGame('Cyber Week Subscriptions')"><div class="art" style="background:linear-gradient(160deg,#cbd5e1,#94a3b8)">🎁<span class="mode">MANUAL</span></div><b>CYBER WEEK SUBSCRIPTIONS</b></button>
+      <button class="game" onclick="pickGame('eFootball')"><div class="art" style="background:linear-gradient(160deg,#1e3a8a,#172554)">⚽<span class="mode">MANUAL</span></div><b>eFootball</b></button>
+      <button class="game" onclick="pickGame('PUBG Mobile KR')"><div class="art" style="background:linear-gradient(160deg,#e2e8f0,#cbd5e1)">🇰🇷<span class="mode">MANUAL</span></div><b>PUBG Mobile KR</b></button>
+      <button class="game" onclick="pickGame('Blood Strike')"><div class="art" style="background:linear-gradient(160deg,#7f1d1d,#1e1b4b)">🔥<span class="mode">INSTANT</span></div><b>Blood Strike</b></button>
+      <button class="game" onclick="pickGame('Free Fire')"><div class="art" style="background:linear-gradient(160deg,#ea580c,#7c2d12)">💎<span class="mode">MANUAL</span></div><b>Free Fire</b></button>
+      <button class="game" onclick="pickGame('TikTok Coins')"><div class="art" style="background:linear-gradient(160deg,#111827,#374151)">🪙<span class="mode">MANUAL</span></div><b>TikTok Coins</b></button>
+      <button class="game" onclick="pickGame('WOW Coins')"><div class="art" style="background:linear-gradient(160deg,#6d28d9,#2e1065)">✨<span class="mode">MANUAL</span></div><b>WOW Coins</b></button>
+    </div>
+  </div>
   <div class="steps">
     <div class="step">1️⃣<br><b>Dooro UC</b></div>
     <div class="step">2️⃣<br><b>Geli Player ID</b></div>
@@ -150,9 +214,9 @@ display:flex;align-items:center;justify-content:center;font-size:26px;text-decor
 </div>
 
 <nav>
-  <button class="on" data-page="store" onclick="show('store',this)"><span>🛒</span>Store</button>
-  <button data-page="orders" onclick="show('orders',this)"><span>🧾</span>Orders</button>
-  <button data-page="profile" onclick="show('profile',this)"><span>👤</span>Profile</button>
+  <button class="on" data-page="store" onclick="show('store',this)"><span>🏠</span>Home</button>
+  <button data-page="orders" onclick="show('orders',this)"><span>🧾</span>Dalabyadayda</button>
+  <button data-page="profile" onclick="show('profile',this)"><span>👤</span>Akoontayda</button>
 </nav>
 
 <div class="sheet" id="sheet"><div class="sheetBox" id="sheetBox"></div></div>
