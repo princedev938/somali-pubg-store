@@ -477,8 +477,6 @@ async function publishOrder(o){
 }
 function openAdmin(){
   if(!user||user.email!=="sulubnimcan@gmail.com"){ toast("Admin waa Mubarig oo keliya"); return; }
-  const pin=prompt("Admin PIN geli:");
-  if(pin!=="9154"){ toast("PIN waa khalad"); return; }
   loadAdmin();
 }
 async function loadAdmin(){
