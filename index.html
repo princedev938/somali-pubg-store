@@ -295,10 +295,19 @@ function renderProfile(){
   $("profileCard").innerHTML = user ? `
     <b style="font-size:18px">${user.name}</b>
     <p class="note" style="margin:4px 0 16px">${user.email}</p>
+    <div class="card" style="margin-bottom:14px;background:#fff7e8">
+      <b>⭐ Points: <span id="ptsVal"></span></b>
+      <p class="note">Dalab kasta points ayaad ururinaysaa ($1 = 10 points). 100 points = $1 discount.</p>
+      <p class="note">Referral code-kaaga: <b id="refVal"></b><br>Saaxiibkaa markuu link-gaaga ka dalbado, isagu <b>5% discount</b> ayuu helayaa.</p>
+      <button class="btn" style="margin-top:10px" onclick="shareStore()">📤 La wadaag saaxiibbadaa (5% discount)</button>
+      <button class="btn ghost" style="margin-top:10px" onclick="redeemPoints()">⭐ 100 points u beddel $1</button>
+    </div>
     <button class="btn ghost" onclick="logout()">Sign out</button>` : `
     <b style="font-size:18px">Sign in</b>
     <p class="note" style="margin:6px 0 16px">Sign in with Google so your orders stay with your account on this device.</p>
     <div id="gBtn"></div>`;
+  if(user){ const pv=document.getElementById("ptsVal"); if(pv) pv.textContent=getPoints();
+    const rv=document.getElementById("refVal"); if(rv) rv.textContent=myRefCode(); }
   if(!user && window.google && google.accounts){
     google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogle});
     google.accounts.id.renderButton($("gBtn"),{theme:"filled_blue",size:"large",width:300,text:"continue_with"});
@@ -340,7 +349,8 @@ function placeOrder(){
   const id = $("playerId").value.trim();
   if(!/^\d{5,}$/.test(id)){ toast("Enter your correct Player ID (numbers only)"); $("playerId").focus(); return; }
   if(!$("playerName").value.trim()){ toast("Enter your PUBG name"); $("playerName").focus(); return; }
-  const p = currentList()[selPkg];
+  const p0 = currentList()[selPkg];
+  const p = {...p0, price: applyRewards(p0.price)};
   const code = "UC-" + Math.random().toString(36).slice(2,8).toUpperCase();
   const order = {code, uc:p.uc, label:pkgLabel(p), price:p.price, playerId:id, playerName:$("playerName").value.trim(),
     pay:PAYMENTS[selPay], status:"⏳ Waiting payment",
@@ -417,6 +427,38 @@ function closeSheet(){ $("sheet").classList.remove("on"); }
 $("sheet").addEventListener("click",e=>{ if(e.target.id==="sheet") closeSheet(); });
 renderPkgs(); renderPays(); renderOrders(); renderProfile();
 window.addEventListener("load",()=>setTimeout(renderProfile,600));
+// Points + referral discount
+(function(){ const r=new URLSearchParams(location.search).get("ref");
+  if(r && !localStorage.getItem("ucRefBy")){ localStorage.setItem("ucRefBy",r); }
+})();
+function myRefCode(){
+  let c=localStorage.getItem("ucRefCode");
+  if(!c){ const base=(user?user.name:"USER").replace(/[^A-Za-z]/g,"").slice(0,4).toUpperCase()||"USER";
+    c=base+Math.random().toString(36).slice(2,6).toUpperCase(); localStorage.setItem("ucRefCode",c); }
+  return c;
+}
+function getPoints(){ return parseInt(localStorage.getItem("ucPoints")||"0"); }
+function addPoints(n){ localStorage.setItem("ucPoints",String(getPoints()+n)); }
+function getCredit(){ return parseFloat(localStorage.getItem("ucCredit")||"0"); }
+function redeemPoints(){
+  if(getPoints()<100){ toast("Waxaad u baahan tahay 100 points"); return; }
+  addPoints(-100); localStorage.setItem("ucCredit",String(getCredit()+1));
+  toast("100 points = $1 discount waa diyaar"); renderProfile();
+}
+function applyRewards(price){
+  let final=price; const notes=[];
+  const ref=localStorage.getItem("ucRefBy");
+  if(ref && ref!==myRefCode() && !localStorage.getItem("ucRefUsed")){
+    final=final*0.95; localStorage.setItem("ucRefUsed","1"); notes.push("Referral discount 5% ("+ref+")");
+  }
+  const credit=Math.min(getCredit(), Math.max(0,final-0.10));
+  if(credit>0){ final-=credit; localStorage.setItem("ucCredit",String(getCredit()-credit)); notes.push("Points credit -$"+credit.toFixed(2)); }
+  final=Math.round(final*100)/100;
+  const earned=Math.floor(final*10); addPoints(earned);
+  window._rewardNote=notes.join(" · ")+(earned?(" · +"+earned+" points"):"");
+  return final;
+}
+
 setTimeout(renderGate,1200);
 const GAMES = {
  "Bentley Cars":[["Bentley Flying Spur",29.99],["Bentley Continental GT",49.99],["Bentley Bentayga",79.99]],
@@ -430,7 +472,7 @@ const GAMES = {
 };
 let curGame=null, curGamePkg=0;
 function shareStore(){
-  const data={title:"Somali PUBG UC Store",text:"UC, Prime & RP - Somali PUBG UC Store",url:"https://princedev938.github.io/somali-pubg-store/"};
+  const data={title:"Somali PUBG UC Store",text:"UC, Prime & RP - Somali PUBG UC Store. Link-gan ka dalbo oo 5% discount hel!",url:"https://princedev938.github.io/somali-pubg-store/?ref="+myRefCode()};
   if(navigator.share){ navigator.share(data).catch(()=>{}); }
   else if(navigator.clipboard){ navigator.clipboard.writeText(data.url); toast("Link-ga waa la koobiyey"); }
 }
@@ -465,7 +507,8 @@ function placeGameOrder(){
   const id=$("gPlayerId").value.trim(), nm=$("gPlayerName").value.trim();
   if(id.length<3){ toast("Geli ID-gaaga"); return; }
   if(!nm){ toast("Geli magacaaga ciyaarta"); return; }
-  const p=GAMES[curGame][curGamePkg];
+  const p0=GAMES[curGame][curGamePkg];
+  const p=[p0[0], applyRewards(p0[1])];
   const code="GM-"+Math.random().toString(36).slice(2,8).toUpperCase();
   const label=curGame+" - "+p[0];
   const order={code,uc:0,label,price:p[1],playerId:id,playerName:nm,pay:PAYMENTS[selPay],
