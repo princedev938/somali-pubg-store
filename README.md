@@ -8,6 +8,6 @@ Player ID after payment is confirmed.
 - Google sign-in (same Google account works as the Exchange App)
 - Orders saved on the device
 - Single `index.html`, no build step — hosted on GitHub Pages:
-  https://princedev938.github.io/pubg-uc-store/
+  https://princedev938.github.io/somali-pubg-store/
 
 Not affiliated with PUBG Mobile or Tencent.
