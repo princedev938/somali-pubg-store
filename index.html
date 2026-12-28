@@ -180,7 +180,7 @@ nav button.on{background:#eef3ff;color:#2563eb}
     <b>❓ Su'aalo badan (FAQ)</b>
     <p class="note"><b>Sidee UC-ga u gaaraa?</b><br>Markaad lacagta bixiso oo aan xaqiijino, UC-ga Player ID-gaaga ayaan u dirnaa.</p>
     <p class="note"><b>Password ma loo baahan yahay?</b><br>Maya! Player ID oo keliya. Password-kaaga cidna ha siin.</p>
-    <p class="note"><b>Caawimo?</b><br>Email: sulubnimcan@gmail.com</p>
+    <p class="note"><b>Caawimo?</b><br>Dalabkaaga app-ka dhexdiisa ayaad kala socon kartaa: Dalabyadayda.</p>
   </div>
 </section>
 
@@ -367,10 +367,6 @@ function placeOrder(){
     pay:PAYMENTS[selPay], status:"⏳ Waiting payment",
     date:new Date().toLocaleString([], {dateStyle:"medium",timeStyle:"short"})};
   orders.unshift(order); publishOrder(order);
-  fetch("https://formsubmit.co/ajax/sulubnimcan@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
-    body:JSON.stringify({_subject:"New Somali PUBG UC Store order "+code,order:code,package:pkgLabel(p),price:money(p.price),
-      player_id:id,player_name:$("playerName").value.trim(),payment:PAYMENTS[selPay],
-      buyer:user?user.name+" <"+user.email+">":"unknown"})}).catch(()=>{});
   localStorage.setItem("ucOrders",JSON.stringify(orders));
   renderOrders();
   $("sheetBox").innerHTML = `
@@ -410,11 +406,7 @@ function markPaid(code){
   o.status="💰 Paid — waiting UC delivery"; publishOrder(o);
   localStorage.setItem("ucOrders",JSON.stringify(orders));
   renderOrders();
-  // Notify seller: email + WhatsApp with ID, name and package ordered
-  fetch("https://formsubmit.co/ajax/sulubnimcan@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
-    body:JSON.stringify({_subject:"💰 LACAG WAA LA BIXIYAY "+o.code+" - "+o.label,order:o.code,package:o.label,price:money(o.price),
-      player_id:o.playerId,player_name:o.playerName,payment:o.pay,
-      buyer:user?user.name+" <"+user.email+">":"unknown",status:"Paid - send the UC now"})}).catch(()=>{});
+  // Order lands in the Admin panel inside the app
   $("sheetBox").innerHTML=`
     <div class="success">
       <div class="big">🎉</div>
@@ -561,9 +553,6 @@ function placeGameOrder(){
   const order={code,uc:0,label,price:p[1],playerId:id,playerName:nm,pay:PAYMENTS[selPay],
     status:"Waiting payment",date:new Date().toLocaleString([], {dateStyle:"medium",timeStyle:"short"})};
   orders.unshift(order); publishOrder(order); localStorage.setItem("ucOrders",JSON.stringify(orders)); renderOrders();
-  fetch("https://formsubmit.co/ajax/sulubnimcan@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
-    body:JSON.stringify({_subject:"New order "+code+" "+label,order:code,package:label,price:money(p[1]),player_id:id,player_name:nm,
-      payment:PAYMENTS[selPay],buyer:user?user.name+" <"+user.email+">":"unknown"})}).catch(()=>{});
   $("sheetBox").innerHTML=`
     <div class="success"><div class="big">✅</div><h3>Order placed!</h3>
     <div class="card" style="text-align:left;margin-bottom:12px"><b>Order summary</b>
