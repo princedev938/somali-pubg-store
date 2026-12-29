@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://princedev938.github.io/somali-pubg-store/sitemap.xml
