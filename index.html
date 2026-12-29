@@ -355,10 +355,11 @@ function openOrder(i){
   if(/^\d{8,13}$/.test($("sPlayerId").value.trim())) lookupPubgName(false);
 }
 
-// PUBG name lookup v26: ID -> real in-game name.
-// Sources tried in sequence (browser-readable, CORS-enabled): GoPay Games PUBG_ID, then PUBGM.
-// Note: some accounts (e.g. ID 51846853374, verified 2026-12-29) are not in GoPay's database;
-// other checkers that resolve them block cross-origin reads, so manual entry + checker link remain.
+// PUBG name lookup v27: ID -> real in-game name, fully automatic.
+// Sources tried in sequence (browser-readable, CORS-enabled, no key in page):
+// 1) G2Bulk checkPlayerId (verified 2026-12-29: ID 51846853374 -> real name,
+//    control 5123456789 -> Eliah2, invalid ID -> valid:"invalid").
+// 2) GoPay Games PUBG_ID, then PUBGM (covers accounts G2Bulk may miss).
 let _pubgLookupTimer=null, _pubgLookupSeq=0;
 function savedPubgNames(){ try{return JSON.parse(localStorage.getItem("ucSavedPubgNames")||"{}")}catch(e){return{}} }
 function looksLikeRealName(n){ return typeof n==="string" && n.trim().length>=3; }
@@ -378,6 +379,19 @@ function pubgIdChanged(){
   clearTimeout(_pubgLookupTimer);
   const id=$("sPlayerId").value.trim();
   if(/^\d{8,13}$/.test(id)) _pubgLookupTimer=setTimeout(()=>lookupPubgName(false),1200);
+}
+async function _g2bulkLookup(id){
+  const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),30000);
+  try{
+    const r=await fetch("https://api.g2bulk.com/v1/games/checkPlayerId",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({game:"pubgm",user_id:id}),signal:ctrl.signal});
+    const j=await r.json().catch(()=>null);
+    if(j && j.valid==="valid" && j.name) return {name:String(j.name)};
+    if(j && j.valid==="invalid") return {notFound:true};
+    return {};
+  }catch(e){ return {}; }
+  finally{ clearTimeout(to); }
 }
 async function _gopayLookup(code,id){
   const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),30000);
@@ -402,9 +416,10 @@ async function lookupPubgName(manual){
   const seq=++_pubgLookupSeq;
   msg.textContent="⏳ Magaca PUBG waa la raadinayaa... sug";
   let name=null, notFound=false;
-  for(const code of ["PUBG_ID","PUBGM"]){
+  const sources=[()=>_g2bulkLookup(id),()=>_gopayLookup("PUBG_ID",id),()=>_gopayLookup("PUBGM",id)];
+  for(const src of sources){
     if(name) break;
-    const res=await _gopayLookup(code,id);
+    const res=await src();
     if(seq!==_pubgLookupSeq || idEl.value.trim()!==id) return;
     if(res.name) name=res.name;
     else if(res.notFound) notFound=true;
@@ -651,6 +666,6 @@ function placeGameOrder(){
   $("sheet").classList.add("on");
 }
 </script>
-<!-- v26-pubg-name-lookup-fix -->
+<!-- v27-pubg-name-lookup-automatic -->
 </body>
 </html>
