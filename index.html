@@ -339,11 +339,12 @@ function openOrder(i){
   const p=currentList()[i];
   $("sheetBox").innerHTML=`
     <h3>${pkgLabel(p)} — ${money(p.price)}</h3>
-    <p class="note">Geli Player ID-gaaga iyo magacaaga PUBG, kadib lacagta dir.</p>
+    <p class="note">Geli Player ID-gaaga — magacaaga PUBG si automatic ah ayuu u soo baxayaa. Kadib lacagta dir.</p>
     <label>Player ID (UID)</label>
-    <input id="sPlayerId" inputmode="numeric" placeholder="e.g. 5123456789" value="${$("playerId").value}">
+    <input id="sPlayerId" inputmode="numeric" placeholder="e.g. 5123456789" value="${$("playerId").value}" oninput="pubgIdChanged()" onblur="lookupPubgName(true)">
+    <p class="note" id="sLookupMsg" style="min-height:18px"></p>
     <label>Magaca PUBG</label>
-    <input id="sPlayerName" placeholder="Your in-game name" value="${$("playerName").value}">
+    <input id="sPlayerName" placeholder="Magacaagu halkan ayuu ku soo baxayaa" value="${$("playerName").value}" oninput="this.dataset.auto=''">
     <label>Lacag-bixinta</label>
     <div class="pay">${PAYMENTS.map((m,j)=>`<button class="payBtn ${j===selPay?"sel":""}" onclick="selPay=${j};openOrder(${i})">${m}</button>`).join("")}</div>
     <div class="total"><span>Total</span><b>${money(p.price)}</b></div>
@@ -351,7 +352,67 @@ function openOrder(i){
     <button class="btn ghost" style="margin-top:10px" onclick="closeSheet()">✖ Xir</button>
     <p class="note">⚠️ Player ID-ga si fiican u hubi. Password-kaaga cidna ha siin.</p>`;
   $("sheet").classList.add("on");
+  if(/^\d{8,13}$/.test($("sPlayerId").value.trim())) lookupPubgName(false);
 }
+
+// PUBG name lookup: ID -> in-game name (public GoPay Games endpoint, CORS-enabled)
+let _pubgLookupTimer=null, _pubgLookupSeq=0;
+function savedPubgNames(){ try{return JSON.parse(localStorage.getItem("ucSavedPubgNames")||"{}")}catch(e){return{}} }
+function rememberPubgName(id,name){
+  if(!id||!name) return;
+  const m=savedPubgNames(); m[id]=name;
+  try{localStorage.setItem("ucSavedPubgNames",JSON.stringify(m))}catch(e){}
+}
+function pubgIdChanged(){
+  const msg=$("sLookupMsg"); if(msg) msg.textContent="";
+  clearTimeout(_pubgLookupTimer);
+  const id=$("sPlayerId").value.trim();
+  if(/^\d{8,13}$/.test(id)) _pubgLookupTimer=setTimeout(()=>lookupPubgName(false),1200);
+}
+async function lookupPubgName(manual){
+  const idEl=$("sPlayerId"), nameEl=$("sPlayerName"), msg=$("sLookupMsg");
+  if(!idEl||!nameEl||!msg) return;
+  const id=idEl.value.trim();
+  if(!/^\d{8,13}$/.test(id)){
+    if(manual && id) msg.textContent="❌ Player ID-gu waa tirooyin oo keliya (8–13 lambar). ID-gaaga profile-ka PUBG ka soo koobiyee.";
+    return;
+  }
+  const seq=++_pubgLookupSeq;
+  msg.textContent="⏳ Magaca PUBG waa la raadinayaa... sug";
+  let name=null, notFound=false;
+  for(let attempt=0; attempt<2 && !name && !notFound; attempt++){
+    if(attempt) await new Promise(res=>setTimeout(res,2000));
+    try{
+      const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),30000);
+      const r=await fetch("https://gopay.co.id/games/v1/order/user-account",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({code:"PUBG_ID",data:{userId:id,zoneId:""}}),signal:ctrl.signal});
+      clearTimeout(to);
+      const j=await r.json().catch(()=>null);
+      if(r.ok && j && j.data && j.data.username) name=String(j.data.username);
+      else if(r.status===404) notFound=true;
+    }catch(e){}
+    if(seq!==_pubgLookupSeq || idEl.value.trim()!==id) return;
+  }
+  if(seq!==_pubgLookupSeq || idEl.value.trim()!==id) return; // ID changed meanwhile
+  if(name){
+    if(!nameEl.value.trim() || nameEl.dataset.auto==="1"){ nameEl.value=name; nameEl.dataset.auto="1"; }
+    rememberPubgName(id,name);
+    msg.textContent="✅ Magaca PUBG: "+name+" — hubi inuu account-kaaga yahay ka hor intaadan lacagta dirin.";
+    return;
+  }
+  // Fallback: name used before on this device for the same ID
+  const saved=savedPubgNames()[id] || (orders.find(o=>String(o.playerId)===id && o.playerName)||{}).playerName;
+  if(saved){
+    if(!nameEl.value.trim() || nameEl.dataset.auto==="1"){ nameEl.value=saved; nameEl.dataset.auto="1"; }
+    msg.textContent="ℹ️ Magacii aad hore qalabkan ugu isticmaashay ID-gan: "+saved+" — hubi inuu sax yahay.";
+    return;
+  }
+  msg.textContent=notFound
+    ? "❌ ID-gan magac looma helin. ID-ga si fiican u hubi, ama magacaaga PUBG gacanta ku qor."
+    : "⚠️ Magaca hadda lama helin (internet-ka hubi). Magacaaga PUBG gacanta ku qor waad sii wadi kartaa.";
+}
+
 function confirmOrder(){
   $("playerId").value=$("sPlayerId").value;
   $("playerName").value=$("sPlayerName").value;
@@ -367,7 +428,7 @@ function placeOrder(){
   const order = {code, uc:p.uc, label:pkgLabel(p), price:p.price, playerId:id, playerName:$("playerName").value.trim(),
     pay:PAYMENTS[selPay], status:"⏳ Waiting payment",
     date:new Date().toLocaleString([], {dateStyle:"medium",timeStyle:"short"})};
-  orders.unshift(order); publishOrder(order); emailSeller(order,false);
+  orders.unshift(order); publishOrder(order); emailSeller(order,false); rememberPubgName(id,order.playerName);
   localStorage.setItem("ucOrders",JSON.stringify(orders));
   renderOrders();
   $("sheetBox").innerHTML = `
@@ -570,5 +631,6 @@ function placeGameOrder(){
   $("sheet").classList.add("on");
 }
 </script>
+<!-- v25-pubg-name-lookup -->
 </body>
 </html>
