@@ -355,19 +355,41 @@ function openOrder(i){
   if(/^\d{8,13}$/.test($("sPlayerId").value.trim())) lookupPubgName(false);
 }
 
-// PUBG name lookup: ID -> in-game name (public GoPay Games endpoint, CORS-enabled)
+// PUBG name lookup v26: ID -> real in-game name.
+// Sources tried in sequence (browser-readable, CORS-enabled): GoPay Games PUBG_ID, then PUBGM.
+// Note: some accounts (e.g. ID 51846853374, verified 2026-12-29) are not in GoPay's database;
+// other checkers that resolve them block cross-origin reads, so manual entry + checker link remain.
 let _pubgLookupTimer=null, _pubgLookupSeq=0;
 function savedPubgNames(){ try{return JSON.parse(localStorage.getItem("ucSavedPubgNames")||"{}")}catch(e){return{}} }
+function looksLikeRealName(n){ return typeof n==="string" && n.trim().length>=3; }
 function rememberPubgName(id,name){
-  if(!id||!name) return;
-  const m=savedPubgNames(); m[id]=name;
+  if(!id||!looksLikeRealName(name)) return;
+  const m=savedPubgNames(); m[id]=name.trim();
   try{localStorage.setItem("ucSavedPubgNames",JSON.stringify(m))}catch(e){}
 }
 function pubgIdChanged(){
   const msg=$("sLookupMsg"); if(msg) msg.textContent="";
+  const nameEl=$("sPlayerName");
+  // Clear a stale auto-filled / junk name when the ID changes, so an old
+  // test name (e.g. "J") is never shown as this account's name.
+  if(nameEl && (nameEl.dataset.auto==="1" || !looksLikeRealName(nameEl.value))){
+    nameEl.value=""; nameEl.dataset.auto="";
+  }
   clearTimeout(_pubgLookupTimer);
   const id=$("sPlayerId").value.trim();
   if(/^\d{8,13}$/.test(id)) _pubgLookupTimer=setTimeout(()=>lookupPubgName(false),1200);
+}
+async function _gopayLookup(code,id){
+  const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),30000);
+  try{
+    const r=await fetch("https://gopay.co.id/games/v1/order/user-account",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({code:code,data:{userId:id,zoneId:""}}),signal:ctrl.signal});
+    const j=await r.json().catch(()=>null);
+    if(r.ok && j && j.data && j.data.username) return {name:String(j.data.username)};
+    return {notFound:r.status===404};
+  }catch(e){ return {}; }
+  finally{ clearTimeout(to); }
 }
 async function lookupPubgName(manual){
   const idEl=$("sPlayerId"), nameEl=$("sPlayerName"), msg=$("sLookupMsg");
@@ -380,37 +402,35 @@ async function lookupPubgName(manual){
   const seq=++_pubgLookupSeq;
   msg.textContent="⏳ Magaca PUBG waa la raadinayaa... sug";
   let name=null, notFound=false;
-  for(let attempt=0; attempt<2 && !name && !notFound; attempt++){
-    if(attempt) await new Promise(res=>setTimeout(res,2000));
-    try{
-      const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),30000);
-      const r=await fetch("https://gopay.co.id/games/v1/order/user-account",{
-        method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({code:"PUBG_ID",data:{userId:id,zoneId:""}}),signal:ctrl.signal});
-      clearTimeout(to);
-      const j=await r.json().catch(()=>null);
-      if(r.ok && j && j.data && j.data.username) name=String(j.data.username);
-      else if(r.status===404) notFound=true;
-    }catch(e){}
+  for(const code of ["PUBG_ID","PUBGM"]){
+    if(name) break;
+    const res=await _gopayLookup(code,id);
     if(seq!==_pubgLookupSeq || idEl.value.trim()!==id) return;
+    if(res.name) name=res.name;
+    else if(res.notFound) notFound=true;
   }
   if(seq!==_pubgLookupSeq || idEl.value.trim()!==id) return; // ID changed meanwhile
   if(name){
-    if(!nameEl.value.trim() || nameEl.dataset.auto==="1"){ nameEl.value=name; nameEl.dataset.auto="1"; }
+    // Real lookup name always wins over any prefilled/stale name.
+    nameEl.value=name; nameEl.dataset.auto="1";
     rememberPubgName(id,name);
-    msg.textContent="✅ Magaca PUBG: "+name+" — hubi inuu account-kaaga yahay ka hor intaadan lacagta dirin.";
+    msg.textContent="✅ Magaca PUBG ee dhabta ah: "+name+" — hubi inuu account-kaaga yahay ka hor intaadan lacagta dirin.";
     return;
   }
-  // Fallback: name used before on this device for the same ID
-  const saved=savedPubgNames()[id] || (orders.find(o=>String(o.playerId)===id && o.playerName)||{}).playerName;
+  // Fallback: only a plausible name typed before on this device, clearly
+  // labelled as previously typed (not verified). Junk like "J" is ignored.
+  const savedRaw=savedPubgNames()[id] || (orders.find(o=>String(o.playerId)===id && o.playerName)||{}).playerName;
+  const saved=looksLikeRealName(savedRaw)?savedRaw.trim():null;
+  if(!looksLikeRealName(nameEl.value)){ nameEl.value=""; nameEl.dataset.auto=""; }
   if(saved){
-    if(!nameEl.value.trim() || nameEl.dataset.auto==="1"){ nameEl.value=saved; nameEl.dataset.auto="1"; }
-    msg.textContent="ℹ️ Magacii aad hore qalabkan ugu isticmaashay ID-gan: "+saved+" — hubi inuu sax yahay.";
+    if(!nameEl.value.trim()){ nameEl.value=saved; nameEl.dataset.auto="1"; }
+    msg.innerHTML="ℹ️ Magacii aad hore qalabkan ugu qortay ID-gan: <b>"+saved+"</b> (lama xaqiijin). Hubi inuu sax yahay, ama magacaaga dhabta ah halkan ka hubi: <a href=\"https://gamerhubstore.shop/tools/pubg-mobile-id-checker\" target=\"_blank\" rel=\"noopener\">ID checker</a>";
     return;
   }
-  msg.textContent=notFound
-    ? "❌ ID-gan magac looma helin. ID-ga si fiican u hubi, ama magacaaga PUBG gacanta ku qor."
-    : "⚠️ Magaca hadda lama helin (internet-ka hubi). Magacaaga PUBG gacanta ku qor waad sii wadi kartaa.";
+  msg.innerHTML=(notFound
+    ? "❌ ID-gan magac si automatic ah looma helin. "
+    : "⚠️ Magaca hadda lama helin (internet-ka hubi). ")
+    +"Magacaaga PUBG ee dhabta ah gacanta ku qor, ama halkan ka hubi: <a href=\"https://gamerhubstore.shop/tools/pubg-mobile-id-checker\" target=\"_blank\" rel=\"noopener\">ID checker</a>";
 }
 
 function confirmOrder(){
@@ -631,6 +651,6 @@ function placeGameOrder(){
   $("sheet").classList.add("on");
 }
 </script>
-<!-- v25-pubg-name-lookup -->
+<!-- v26-pubg-name-lookup-fix -->
 </body>
 </html>
